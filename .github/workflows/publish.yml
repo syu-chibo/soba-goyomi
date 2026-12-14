@@ -1,0 +1,57 @@
+# 日程ファイルを検査し、合格したときだけ公開する。
+# 不合格のときは、公開中のものがそのまま残る。
+name: 日程の検査と公開
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      allow_large:
+        description: 一度に多くの予定が変わっても公開する（差分を自分で確かめたときだけ）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: 公開中の日程と比べて検査する
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          ALLOW_LARGE: ${{ inputs.allow_large && '--allow-large' || '' }}
+        run: |
+          status=$(curl -sL --retry 3 -o "$RUNNER_TEMP/current.json" -w '%{http_code}' "$BASE_URL/schedule.json?run=$GITHUB_RUN_ID")
+          case "$status" in
+            200) node check.mjs schedule.json "$RUNNER_TEMP/current.json" $ALLOW_LARGE ;;
+            404) echo "まだ公開していないため、中身だけを検査します"; node check.mjs schedule.json ;;
+            *) echo "公開中の日程を読めませんでした（$status）"; exit 1 ;;
+          esac
+
+      - name: 公開するファイルをそろえる
+        run: mkdir site && cp schedule.json site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
