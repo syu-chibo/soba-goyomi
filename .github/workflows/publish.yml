@@ -48,8 +48,9 @@ jobs:
             *) echo "公開中の日程を読めませんでした（$status）"; exit 1 ;;
           esac
 
+      # サポートページとプライバシーポリシー（元は相場ごよみの store/support-site）も一緒に公開する
       - name: 公開するファイルをそろえる
-        run: mkdir site && cp schedule.json site/
+        run: mkdir site && cp schedule.json site/ && cp -r pages/. site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

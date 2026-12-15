@@ -5,6 +5,7 @@ iPhoneアプリ「相場ごよみ」が読み込む、金融市場の日程で�
 - 公開先：https://syu-chibo.github.io/soba-goyomi/schedule.json
 - `main` に push すると、`check.mjs` で検査し、合格したときだけ公開します。不合格のときは、公開中のものがそのまま残ります。
 - 更新の手順と、日付ごとの公式の出どころは [UPDATE.md](UPDATE.md) にあります。
+- `pages/` はアプリのサポートページとプライバシーポリシーです（https://syu-chibo.github.io/soba-goyomi/ ）。元のファイルはアプリ側の `store/support-site/` にあり、直すときは両方をそろえます。
 
 日程は予告なく変わることがあります。取引の前に、公式の発表を確認してください。
 
